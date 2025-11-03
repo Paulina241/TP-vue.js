@@ -33,7 +33,7 @@ Fromwork:VUE.JS
 
 Super-Héro API via jsDelivr : all.json, id/{id}.json
 
-**4) Objectif **
+**4) Objectif**
 
 L'objectif de ce TP est de se familiariser avec les concepts clés de Vue.js en réalisant une application web interactive et dynamique :
 
