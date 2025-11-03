@@ -1,0 +1,32 @@
+body{
+   font-family: 'Times New Roman';
+}
+
+
+h1 {
+  margin: 0 0 8px;
+  font-weight: bold;
+}
+
+pre {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+ul{
+    margin: O 0 8px;
+    padding-left:20px;
+}
+li{
+    margin: 4px 0;
+    font-size: 16px;
+}
+
+.list-group-item {
+  align-items: center;
+  object-fit: cover;
+}
+
+.text-secondary.small {
+   line-height: 1.2; 
+  }

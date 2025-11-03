@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SuperPower Matcher</title>
+<!--Lien Bootstrap-->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Lien vue.js et Axios-->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.6.8/dist/axios.min.js"></script>  
+
+  <!-- Pour avoir une apparence cohérente et uniforme sur la page et sur tous les nagivateurs,
+    j'ai utilisé des style comme webkit, effet hover. -->
+<style>
+ h1 { font-weight: 700; 
+}
+
+.slider-label { 
+  font-weight: 600;
+ }
+
+
+.form-range{
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80%;
+  background: transparent;       
+  outline: none;
+}
+
+/* ---  Pour les autres navigateurs Chrome / google / Safari --- */
+.form-range::-webkit-slider-runnable-track{
+  height: 6px;
+  border-radius: 10px;
+  background: linear-gradient(to right, #555, #9a9898); 
+}
+.form-range::-webkit-slider-thumb{
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;              
+  border: 2px solid #aaa;        
+  box-shadow: 0 0 4px rgba(0,0,0,.3);
+  margin-top: -8px;              
+  cursor: pointer;
+  transition: transform .15s;
+}
+.form-range::-webkit-slider-thumb:hover{ transform: scale(1.08); }
+
+/* ---  Pour Firefox --- */
+.form-range::-moz-range-track{
+  height: 6px;
+  border-radius: 10px;
+  background: linear-gradient(to right, #555, #9a9898);
+}
+.form-range::-moz-range-thumb{
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #aaa;
+  box-shadow: 0 0 4px rgba(0,0,0,.3);
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body class="bg-light">
+  <!-- navbar partagée -->
+  <div id="navbar-placeholder"></div>
+  
+  <div id="app" class="container py-4" style="max-width: 680px;">
+  <h1 class="display-4 mb-4 fw-bold">SuperPower Matcher</h1>
+
+  <!-- Section pour le questionnaire  des super pouvoirs -->
+  <form class="mb-3" @submit.prevent="search">
+    <!-- l'intelligence -->
+<div class="mb-3 d-flex align-items-center gap-2">
+  <label class="mb-0 me-2" style="width:110px;">Intelligence</label>
+  <input type="range" min="0" max="100" step="1" class="form-range flex-grow-1"
+  v-model.number="thresholds.intelligence">
+  <span class="range-value ms-2">{{ thresholds.intelligence }}</span>
+</div>
+
+<!-- La Force -->
+<div class="mb-3 d-flex align-items-center gap-2">
+  <label class="mb-0 me-2" style="width:110px;">Force</label>
+  <input type="range" min="0" max="100" step="1" class="form-range flex-grow-1"
+  v-model.number="thresholds.strength">
+  <span class="range-value ms-2">{{ thresholds.strength }}</span>
+</div>
+
+<!-- La Vitesse -->
+<div class="mb-3 d-flex align-items-center gap-2">
+  <label class="mb-0 me-2" style="width:110px;">Vitesse</label>
+  <input type="range" min="0" max="100" step="1" class="form-range flex-grow-1"
+  v-model.number="thresholds.speed">
+  <span class="range-value ms-2">{{ thresholds.speed }}</span>
+</div>
+<!--Bouton de rechercher -->
+    <button class="btn btn-primary" type="submit">Rechercher</button>
+  </form>
+  <h2 class="h2 mb-3 ">Résultats :</h2>
+  <div v-if="loading" class="alert alert-info">Chargement…</div>
+  
+
+  <!-- Liste simple des noms pour les afficher  -->
+  <ul v-else class="fs-5">
+    <li v-for="h in results" :key="h.id">{{ h.name }}</li>
+  </ul>
+</div>
+
+  <!-- injecte la navbar  -->
+  <script>
+    fetch('navbar.html')
+    .then(response => response.text())
+    .then(data => {
+      document.getElementById('navbar-placeholder').innerHTML = data;
+    });
+  </script>
+
+  <!-- App Vue -->
+  <script>
+  const { createApp } = Vue;
+
+  createApp({
+    data() {
+      return {
+        all: [],//on stocke tous les superhéros chargés de l'API.
+        loading: true, //pour l'état chargement.
+        thresholds: { intelligence: 94, strength: 80, speed: 94 },// les seuils  
+        results: [] //liste filtrée
+      };
+    },
+    methods: {
+      num(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; },
+      search() {//cette fonction filtre les superhéros selon les seuils ( thresholds) selectionné et remplit la liste filtrée( results) .
+        const t = this.thresholds;
+        this.results = this.all.filter(h => { 
+          const ps = h.powerstats || {};
+          return this.num(ps.intelligence) >= t.intelligence &&
+                 this.num(ps.strength)     >= t.strength &&
+                 this.num(ps.speed)        >= t.speed;
+        });
+      }
+    },
+    mounted() {
+      // // La requête API va récupèrer les donnés de héros par son id et le stocker dans this.hero.
+    
+      axios.get('https://cdn.jsdelivr.net/gh/rtomczak/superhero-api@0.3.0/api/all.json')
+        .then(res => { this.all = res.data; })
+        .finally(() => { this.loading = false; }); //on arrete le chargement une fois les données reçues .
+    }
+  }).mount('#app');
+</script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

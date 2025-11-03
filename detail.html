@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Détail — Superhéros</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.6.8/dist/axios.min.js"></script>
+</head>
+<body class="bg-light">
+  <!-- navbar partagée avec les autres pages -->
+  <div id="navbar-placeholder"></div>
+
+  <div id="app" class="container py-4">
+    <a href="index.html" class="btn btn-outline-secondary fw-bold mb-3">&larr; Retour à la liste</a>
+    <h1 class="h3 mb-4">Détail du super-héro</h1>
+
+    <div v-if="loading" class="alert alert-info">Chargement…</div>
+    <div v-else-if="error" class="alert alert-danger">{{ error }}</div>
+<!-- Affichage de details de chaque superheros -->
+    <div v-else-if="hero" class="card shadow-sm">
+      <div class="card-body d-flex gap-4 align-items-center">
+        <img :src="hero.images.lg" :alt="hero.name" class="rounded border" width="160" height="160">
+        <div>
+          <h2 class="h4 mb-1 fs-2">{{ hero.name }}</h2>
+          <p class="ftext-muted mb-2">{{ hero.biography?.fullName || 'Nom complet inconnu' }}</p>
+          <div class="  fs-6text-secondary">
+            <div><strong>Nom d’éditeur :</strong> {{ hero.biography?.publisher || '—' }}</div>
+            <div><strong>Alignement :</strong> {{ hero.biography?.alignment || '—' }}</div>
+            <div><strong>Genre :</strong> {{ hero.appearance?.gender || '—' }}</div>
+            <div><strong>Taille :</strong> {{ (hero.appearance?.height || []).join(' / ') }}</div>
+            <div><strong>Poids :</strong> {{ (hero.appearance?.weight || []).join(' / ') }}</div>
+          </div>
+        </div>
+      </div>
+<!--La partie pour les pouvoirs -->
+      <div class="card-body border-top">
+        <h5 class="mb-2 fs-3">Pouvoirs</h5>
+        <div class=" text-dark fw-bold fs-5">
+          •Intelligence: {{ hero.powerstats?.intelligence }} <br> • Force: {{ hero.powerstats?.strength }} <br> 
+          •Vitesse: {{ hero.powerstats?.speed }}  <br>• Durabilité: {{ hero.powerstats?.durability }} <br>
+          •Pouvoir: {{ hero.powerstats?.power }}  <br> • Combat: {{ hero.powerstats?.combat }}
+
+        </div>
+      </div>
+    </div>
+<!-- L'alerte c'est pour au cas où l'utilisateur décide d'aller directement sur la page de detail
+ sans passer par la page de la lsite de super-heros. -->
+    <div v-else class="alert alert-warning fw-bold">
+      <span>Aucun héro sélectionné. Choisis un héros depuis la liste des superhéros.</span>    
+  </div>
+
+  <!-- intergration du  navbar -->
+  <script>
+  fetch('navbar.html')
+    .then(response => response.text())
+    .then(data => {
+      document.getElementById('navbar-placeholder').innerHTML = data;
+    });
+</script>
+<!-- Ce script sert à lire l'id dans url pour récupèrer le superheros correspondant via l'API et met à jour l'affichage pour l'utilisateur.-->
+  <script>
+    const { createApp } = Vue;
+    createApp({
+      data() {
+        return { hero: null, loading: true, error: null }; // hero pour les données du superhéros, loading pour l'état de chargement, error pour les messages d'erreur.
+      },
+      mounted() {
+        const params = new URLSearchParams(location.search); // on lit l'id dans url
+        const id = params.get('id'); // on récupère la valeur de l'id.
+        if (!id) { this.loading = false; return; } // si il y a pas d'id on arrete le chargement (loading false) et on quitte sans faire appel a l'API.
+
+        // Chargement direct par ID
+        // La requête API va récupèrer les donnés de héros par son id et le stocker dans this.hero.
+        // si la requête échoue un message d'erreur sera affiché. avec this.error.
+        axios.get(`https://cdn.jsdelivr.net/gh/rtomczak/superhero-api@0.3.0/api/id/${id}.json`)
+          .then(res => { this.hero = res.data; })
+          .catch(() => { this.error = "Impossible de charger ce superhéros."; }) // cas d'échec de la requête
+          .finally(() => { this.loading = false; }); // on arrete le chargement une fois les données reçues ou pas .
+      }
+    }).mount('#app');
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
