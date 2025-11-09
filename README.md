@@ -20,7 +20,7 @@ L'application  affiche une liste de super-héros issue d’une API publique, ave
  
   -->Navbar partagée incluse via fetch('navbar.html')
  
- SuperPowerMatcher:questionnaire/curseurs des super-pouvoirs pour afficher les super-héros correspondant aux critéres de l'utilisateur
+ -->SuperPowerMatcher:questionnaire/curseurs des super-pouvoirs pour afficher les super-héros correspondant aux critéres de l'utilisateur
 
 
 **3) Technologies utilisées**
